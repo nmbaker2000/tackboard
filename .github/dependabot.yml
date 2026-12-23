@@ -1,0 +1,28 @@
+# Routine updates come once a month: small ones together in one pull request, big version jumps one by one.
+# Security fixes don't wait for this. They come as soon as there is one, if "Dependabot security updates"
+# is on in Settings → Advanced Security.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm-small:
+        update-types: [minor, patch]
+      react-major: # these only work at the same major version
+        patterns: [react, react-dom, '@types/react', '@types/react-dom']
+        update-types: [major]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions-small:
+        update-types: [minor, patch]

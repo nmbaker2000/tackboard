@@ -1,0 +1,22 @@
+name: Docker
+
+# Builds the image and starts it, when something that goes into it has changed.
+on:
+  pull_request:
+    paths: [Dockerfile, .dockerignore, compose.yaml, package.json, package-lock.json, .github/workflows/docker.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t tackboard .
+      - name: Start it and wait until it answers
+        run: |
+          docker run -d --name tackboard -p 127.0.0.1:3000:3000 tackboard
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:3000/api/health \
+            || { docker logs tackboard; exit 1; }
