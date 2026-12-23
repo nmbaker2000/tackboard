@@ -1,0 +1,25 @@
+# cp .env.example .env, set your time zone in it, then: docker compose up -d --build     (see docs/docker.md)
+# Your own settings go in .env, so this file stays the same when you update.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    ports:
+      # This machine only: the app has no login. Reach it from other devices through
+      # Tailscale (`tailscale serve --bg 3000`), never by opening the port to the internet.
+      # The port is the same inside and out because Google's sign-in returns to it.
+      - "127.0.0.1:${PORT:-3000}:${PORT:-3000}"
+    volumes:
+      - data:/data
+    env_file: .env
+    environment:
+      # Which day it is, chore reminders and the daily backup go by the server's clock, so there's no safe default.
+      TZ: ${TZ:?Set TZ to your time zone in .env, for example TZ=America/Chicago}
+      PORT: ${PORT:-3000}
+      # Fixed by the image and the volume above, whatever .env says.
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+
+volumes:
+  data:

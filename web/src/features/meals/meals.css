@@ -1,0 +1,430 @@
+/*
+ * Meals: the #/meals screen and the recipe sheet. Builds on the shared classes in styles.css, which loads
+ * after this file, so rules that change a shared class (.row, .picker, .sheet-error) repeat it for specificity.
+ */
+
+.meals {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel.meals-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px 0;
+}
+
+.panel-header.meals-header {
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.segmented.meals-tabs {
+  min-width: 480px;
+}
+
+.segmented.meals-tabs button {
+  min-height: 56px;
+}
+
+.meals-soon {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-bottom: 60px;
+  text-align: center;
+}
+
+/* Catalogue */
+
+.catalogue {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.catalogue-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.catalogue-search .nav-button {
+  min-height: 56px;
+  padding: 0 12px;
+}
+
+.search-input {
+  flex: 1;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--fill);
+  font-size: 18px;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--label-3);
+}
+
+.recipe-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 14px;
+  padding: 4px 4px 112px; /* scroll clear of the + button */
+}
+
+.recipe-card {
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  background: var(--cell);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  transition: transform 0.15s ease;
+}
+
+.recipe-card:active {
+  transform: scale(0.97);
+}
+
+.recipe-card-name {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.recipe-card-sub {
+  font-size: 15px;
+  color: var(--label-2);
+}
+
+.recipe-card-badges {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  gap: 6px;
+}
+
+/* Grocery deals: the sort, the "On sale this week" badge and Settings → Grocery deals */
+
+.catalogue-sort {
+  display: flex;
+  justify-content: flex-end;
+  margin: -4px 4px 12px;
+}
+
+.catalogue-sort .segmented {
+  min-width: 320px;
+}
+
+.catalogue-sort .segmented button {
+  min-height: 48px;
+}
+
+.recipe-card-deal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.deal-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--green) 18%, transparent);
+  color: color-mix(in srgb, var(--green) 70%, var(--label));
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.recipe-card-deal-items {
+  font-size: 15px;
+  color: var(--label-2);
+  line-height: 1.3;
+}
+
+.row.deals-store-row {
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.deals-store-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Recipe sheet */
+
+.sheet-error.meals-error {
+  margin: 0 16px 14px;
+}
+
+.picker.meals-number {
+  width: 72px;
+  text-align: center;
+}
+
+.picker.meals-link {
+  flex: 2;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.row.ingredient-row,
+.row.step-row {
+  gap: 8px;
+  min-height: 60px;
+  padding: 6px 6px 6px 12px;
+}
+
+.ingredient-row .picker,
+.ingredient-row .row-select {
+  min-height: 44px;
+  min-width: 0;
+}
+
+.ingredient-qty {
+  width: 64px;
+  flex: none;
+  text-align: center;
+}
+
+.ingredient-unit {
+  width: 76px;
+  flex: none;
+}
+
+.ingredient-item {
+  flex: 1;
+}
+
+.ingredient-category {
+  width: 104px;
+  flex: none;
+}
+
+.line-remove {
+  flex: none;
+  width: 56px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  color: var(--red);
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.line-remove:active {
+  background: var(--fill);
+}
+
+.row.step-row {
+  align-items: flex-start;
+}
+
+.step-number {
+  flex: none;
+  width: 28px;
+  padding-top: 11px;
+  font-weight: 600;
+  color: var(--label-2);
+  text-align: center;
+}
+
+.row-textarea {
+  flex: 1;
+  min-height: 48px;
+  padding: 10px 4px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.4;
+  color: inherit;
+  resize: none;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.row-textarea::placeholder {
+  color: var(--label-3);
+}
+
+.row-textarea.notes {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+}
+
+/* Import from a link */
+
+.catalogue-search .nav-button.catalogue-import {
+  padding: 0 18px;
+  border-radius: var(--r-md);
+  background: var(--fill);
+}
+
+.import-waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.import-status {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.import-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--fill);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: import-spin 0.9s linear infinite;
+}
+
+.import-spinner.small {
+  width: 22px;
+  height: 22px;
+  border-width: 3px;
+  flex: none;
+}
+
+.row.import-waiting-row {
+  color: var(--label-2);
+}
+
+@keyframes import-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.import-note {
+  margin: 0 4px 16px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--fill);
+  font-size: 15px;
+  color: var(--label-2);
+}
+
+.catalogue-search .nav-button.catalogue-import {
+  white-space: nowrap;
+}
+
+.import-paste {
+  font-weight: 600;
+}
+
+/* Phones: the title goes above a full-width tab bar, and each ingredient takes two lines so the item gets the
+   full width instead of a sliver between the amount and the category. */
+@media (max-width: 760px) {
+  .panel.meals-panel {
+    padding: 16px 14px 0;
+  }
+
+  .panel-header.meals-header {
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .segmented.meals-tabs {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .catalogue-search .search-input {
+    min-width: 0;
+  }
+
+  .catalogue-import-more {
+    display: none;
+  }
+
+  .catalogue-sort .segmented {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .deals-store-text {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .segmented.meals-tabs button {
+    min-height: 48px;
+    padding: 0 4px;
+    font-size: 15px;
+  }
+
+  .row.ingredient-row {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.3fr) 48px;
+    grid-template-areas:
+      'item item item remove'
+      'qty unit category category';
+    gap: 8px;
+    padding: 10px 6px 10px 12px;
+  }
+
+  .ingredient-row .ingredient-item {
+    grid-area: item;
+    width: auto;
+  }
+
+  .ingredient-row .ingredient-qty {
+    grid-area: qty;
+    width: auto;
+  }
+
+  .ingredient-row .ingredient-unit {
+    grid-area: unit;
+    width: auto;
+  }
+
+  .ingredient-row .ingredient-category {
+    grid-area: category;
+    width: auto;
+  }
+
+  .ingredient-row .line-remove {
+    grid-area: remove;
+    width: 48px;
+    height: 44px;
+  }
+}

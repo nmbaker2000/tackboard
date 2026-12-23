@@ -1,0 +1,187 @@
+/*
+ * Meals: the This Week tab, the dinner sheet and the dinner line on Today / Up Next. styles.css loads
+ * after this file, so rules that change a shared class repeat it for specificity (see meals.css).
+ */
+
+/* Dinner line (Today, Up Next): an orange event block. */
+
+.event-block.dinner-line {
+  min-height: 56px;
+}
+
+.dinner-line-label {
+  font-weight: 700;
+}
+
+.event-rows > .dinner-line {
+  margin-top: 8px;
+}
+
+/* This Week */
+
+.week-plan {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.week-plan-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+.trip-title {
+  min-width: 0;
+}
+
+.pill-choice.trip-dates {
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.pill-choices.trip-start {
+  align-items: center;
+}
+
+.week-plan-days {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 4px 112px; /* scroll clear of the + button */
+}
+
+.week-plan-day {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 72px;
+  padding: 8px 18px 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--cell);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  transition: transform 0.15s ease;
+}
+
+.week-plan-day:active {
+  transform: scale(0.98);
+}
+
+.week-plan-date {
+  width: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.week-plan-weekday {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--label-2);
+}
+
+.week-plan-num {
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.week-plan-day.is-today .week-plan-weekday,
+.week-plan-day.is-today .week-plan-num {
+  color: var(--red);
+}
+
+.week-plan-meal {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.week-plan-title {
+  font-size: 20px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.week-plan-sub {
+  font-size: 15px;
+  color: var(--label-2);
+}
+
+.week-plan-meal.empty {
+  font-size: 17px;
+  color: var(--label-3);
+}
+
+/* Dinner sheet */
+
+.dinner-pick-actions {
+  display: flex;
+  gap: 18px;
+}
+
+.dinner-pick-actions .text-button {
+  min-height: 44px;
+}
+
+.pill-choices.dinner-quick {
+  justify-content: flex-start;
+}
+
+.row.dinner-recipe {
+  text-align: left;
+}
+
+.dinner-recipe-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+.row.dinner-recipe .row-value {
+  font-size: 15px;
+  color: var(--label-2);
+}
+
+.row.dinner-recipe.on {
+  color: var(--accent);
+}
+
+/* On a phone the dates take their own line, with Dates and the arrows under them. */
+@media (max-width: 760px) {
+  .week-plan-nav {
+    flex-wrap: wrap;
+  }
+
+  .trip-title {
+    flex: 1 1 100%;
+  }
+
+  .week-plan-nav .period-controls {
+    margin-left: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .week-plan-nav .period-controls .text-button,
+  .pill-choice.trip-dates {
+    flex: none;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+}

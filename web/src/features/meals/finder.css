@@ -1,0 +1,87 @@
+/* "Find recipes…": Claude's web search in the Catalogue tab */
+
+.recipe-finder {
+  flex: none;
+  margin-bottom: 16px;
+}
+
+.recipe-finder .finder-form {
+  margin-bottom: 0;
+}
+
+.recipe-finder.open {
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--fill);
+}
+
+.recipe-finder.open .search-input {
+  background: var(--cell);
+}
+
+.recipe-finder.open .catalogue-search .nav-button.catalogue-import {
+  background: var(--cell);
+}
+
+.finder-waiting {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 6px 4px;
+}
+
+.finder-waiting .import-status {
+  font-size: 17px;
+}
+
+.recipe-finder .meals-error,
+.recipe-finder .quiet.center {
+  margin: 12px 0 0;
+}
+
+.finder-results {
+  max-height: 46vh;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  padding: 12px 2px 2px;
+}
+
+.recipe-card.finder-card {
+  min-height: 0;
+}
+
+.finder-site {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.finder-why {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.finder-actions {
+  margin-top: auto;
+  padding-top: 6px;
+  align-self: stretch;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.finder-actions .nav-button {
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--r-md);
+  background: var(--fill);
+}
+
+.finder-adding {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font-size: 15px;
+  color: var(--label-2);
+}
