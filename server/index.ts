@@ -1,12 +1,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve } from '@hono/node-server';
+import { ai } from './ai/index.ts';
 import { createApp } from './app.ts';
 import { startBackups } from './backup.ts';
 import { CalendarService } from './calendar/service.ts';
 import { startChoreReminders } from './chores/reminderScheduler.ts';
 import { ChoreStore } from './chores/store.ts';
-import { askClaudeJson } from './claude/index.ts';
 import { config, rootDir } from './config.ts';
 import { openDb } from './db/index.ts';
 import { serverFeatures, startFeatures } from './features.ts';
@@ -40,7 +40,9 @@ const weather = new WeatherService(db);
 const features = createFeatureTables(db, serverFeatures);
 
 // Grocery deals: fetched on a schedule while the setting is on. Never scheduled in a preview.
-const deals = new DealService({ db, askJson: askClaudeJson, stores: allDealStores(features) });
+// They and the recipes ask Claude Code, or whatever the AI_ settings in data/.env name (docs/ai.md).
+console.log(`[ai] recipes and deals ask: ${ai.description}`);
+const deals = new DealService({ db, askJson: ai.askJson, stores: allDealStores(features) });
 const dealScheduler = startDealScheduler(deals, { preview: config.preview });
 
 const app = createApp({ db, calendar, weather, features, version: config.version, webDist: config.webDist, preview, deals, push });

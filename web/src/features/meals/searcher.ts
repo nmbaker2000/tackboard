@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { RecipeOption, SearchJob } from '../../../../shared/mealSearch.ts';
-import { api, ApiError, post } from '../../api.ts';
+import type { RecipeOption, SearchAvailability, SearchJob } from '../../../../shared/mealSearch.ts';
+import { api, ApiError, post, useQuery } from '../../api.ts';
 
 const POLL_MS = 2000;
 
@@ -31,7 +31,10 @@ const pollJob = (id: string) => api<SearchJob>(`/meals/search/${id}`);
 // The last search, so leaving the Catalogue tab and coming back picks it up again (the server keeps it a while).
 let last: { query: string; id: string } | null = null;
 
-/** Search state for the Catalogue tab: `status` while Claude works, then `options` (or `error`). */
+/** False once the server says its AI can't search the web. */
+export const useCanSearch = () => useQuery<SearchAvailability>('/meals/search').data?.available !== false;
+
+/** Search state for the Catalogue tab: `status` while the AI works, then `options` (or `error`). */
 export function useRecipeSearch() {
   const [query, setQuery] = useState(last?.query ?? '');
   const [status, setStatus] = useState<string | null>(null);
@@ -45,7 +48,7 @@ export function useRecipeSearch() {
     const stale = () => run.current !== mine;
     setError(null);
     setOptions(null);
-    setStatus(resumed ? 'Checking on your search…' : 'Starting Claude…');
+    setStatus(resumed ? 'Checking on your search…' : 'Starting the search…');
     try {
       const job = await first;
       if (last && !stale()) last.id = job.id;

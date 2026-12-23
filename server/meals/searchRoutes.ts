@@ -1,8 +1,8 @@
-// POST /meals/search starts a recipe search and returns its job straight away (Claude's web search
-// takes up to a minute); the Catalogue tab polls GET /meals/search/:id for its place in Claude's queue.
+// POST /meals/search starts a recipe search and returns its job straight away (the AI's web search
+// takes up to a minute); the Catalogue tab polls GET /meals/search/:id for its place in the AI's queue.
 import { Hono } from 'hono';
-import type { RecipeOption, SearchJob } from '../../shared/mealSearch.ts';
-import { claudeQueue, ClaudeError } from '../claude/index.ts';
+import type { RecipeOption, SearchAvailability, SearchJob } from '../../shared/mealSearch.ts';
+import { ai as defaultAi, AiError, capitalised, unavailableText, type Ai } from '../ai/index.ts';
 import { errorHandler } from '../http.ts';
 import { queuedText } from '../claude/queue.ts';
 import type { RecipeSearch } from './search.ts';
@@ -14,34 +14,36 @@ const MAX_QUERY = 300;
 type Entry = { job: SearchJob; label: string; done: Promise<void>; finishedAt?: number };
 
 export type SearchJobOptions = {
-  /** Claude's queue, to say where a search is waiting. */
+  ai?: Pick<Ai, 'name' | 'canSearch' | 'queueSnapshot'>;
+  /** The AI's queue, to say where a search is waiting. */
   queueSnapshot?: () => { running: string | null; queued: string[] };
 };
 
-/** How many jobs are ahead of `label` in Claude's queue (0 when it's running or about to start). */
+/** How many jobs are ahead of `label` in the AI's queue (0 when it's running or about to start). */
 export function jobsAhead(label: string, queue: { running: string | null; queued: string[] }) {
   if (queue.running === label) return 0;
   const index = queue.queued.indexOf(label);
   return index < 0 ? 0 : index + (queue.running ? 1 : 0);
 }
 
-export function searchStatusText(label: string, queue: { running: string | null; queued: string[] }) {
-  if (queue.running === label) return 'Claude is searching recipe sites. This can take a minute…';
+export function searchStatusText(label: string, queue: { running: string | null; queued: string[] }, name = 'Claude') {
+  if (queue.running === label) return `${capitalised(name)} is searching recipe sites. This can take a minute…`;
   const ahead = jobsAhead(label, queue);
-  return ahead ? `Waiting for Claude: ${queuedText(ahead).toLowerCase()}` : 'Starting Claude…';
+  return ahead ? `Waiting for ${name}: ${queuedText(ahead).toLowerCase()}` : `Starting ${name}…`;
 }
 
-function failureText(error: unknown) {
-  if (error instanceof ClaudeError) {
-    if (error.kind === 'timeout') return 'Claude took too long searching. Try again, maybe with a shorter request.';
-    if (error.kind === 'spawn') return 'Claude isn’t available on the server right now.';
+function failureText(error: unknown, ai: Pick<Ai, 'name'>) {
+  if (error instanceof AiError) {
+    if (error.kind === 'timeout') return `${capitalised(ai.name)} took too long searching. Try again, maybe with a shorter request.`;
+    const unavailable = unavailableText(error, ai);
+    if (unavailable) return unavailable;
     if (/not logged in|\/login/i.test(error.message)) return 'Claude isn’t logged in on the server, so recipe search isn’t available.';
-    if (error.kind === 'invalid') return 'Claude’s answer didn’t make sense. Try again.';
+    if (error.kind === 'invalid') return `${capitalised(ai.name)}’s answer didn’t make sense. Try again.`;
   }
   return 'Something went wrong searching for recipes. Try again.';
 }
 
-export function mealSearchRoutes(store: MealStore, search: RecipeSearch, { queueSnapshot = () => claudeQueue.snapshot() }: SearchJobOptions = {}) {
+export function mealSearchRoutes(store: MealStore, search: RecipeSearch, { ai = defaultAi, queueSnapshot = ai.queueSnapshot }: SearchJobOptions = {}) {
   const app = new Hono();
   const jobs = new Map<string, Entry>();
   let nextId = 1;
@@ -49,7 +51,7 @@ export function mealSearchRoutes(store: MealStore, search: RecipeSearch, { queue
   const view = (entry: Entry): SearchJob => {
     if (entry.job.state !== 'working') return entry.job;
     const queue = queueSnapshot();
-    return { ...entry.job, status: searchStatusText(entry.label, queue), ahead: jobsAhead(entry.label, queue) };
+    return { ...entry.job, status: searchStatusText(entry.label, queue, ai.name), ahead: jobsAhead(entry.label, queue) };
   };
 
   function start(query: string): Entry {
@@ -66,7 +68,7 @@ export function mealSearchRoutes(store: MealStore, search: RecipeSearch, { queue
         },
         (error) => {
           console.error('[meals] recipe search failed:', error);
-          entry.job = { id, state: 'failed', error: failureText(error) };
+          entry.job = { id, state: 'failed', error: failureText(error, ai) };
         },
       )
       .finally(() => (entry.finishedAt = Date.now()));
@@ -76,7 +78,11 @@ export function mealSearchRoutes(store: MealStore, search: RecipeSearch, { queue
 
   app.onError(errorHandler('meals', 'Search request failed'));
 
+  /** Whether there's an AI that can search, so the Catalogue tab knows to offer it. */
+  app.get('/meals/search', (c) => c.json({ available: ai.canSearch } satisfies SearchAvailability));
+
   app.post('/meals/search', async (c) => {
+    if (!ai.canSearch) throw new MealError('The AI set up on the server can’t search the web.');
     const body = (await c.req.json().catch(() => ({}))) as { query?: unknown };
     const query = typeof body.query === 'string' ? body.query.trim() : '';
     if (!query) throw new MealError('Say what kind of recipe to look for.');

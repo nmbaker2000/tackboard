@@ -15,7 +15,7 @@ export type Fetcher = (deps: FetcherDeps) => Promise<FetchResult>;
 export type DealServiceOptions = {
   db: Db['db'];
   fetch?: FetchFn;
-  /** `askClaudeJson`. Without it no store can fall back to Claude and there's no Claude matching. */
+  /** `ai.askJson` from server/ai. Without it no store can fall back to the AI and there's no AI matching. */
   askJson?: AskJson;
   now?: () => Date;
   /** The stores to fetch. Defaults to every adapter in stores.ts. */
@@ -121,7 +121,7 @@ export class DealService {
       try {
         await this.matchWithClaude();
       } catch (err) {
-        const message = `Matching with Claude failed: ${err instanceof Error ? err.message : String(err)}`;
+        const message = `Matching with AI failed: ${err instanceof Error ? err.message : String(err)}`;
         console.error(`[deals] ${message}`);
         this.store.writeLog(store, { outcome: 'ok', error: result.warning ? `${result.warning}; ${message}` : message });
       }

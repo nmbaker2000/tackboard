@@ -115,7 +115,7 @@ Settings → Grocery deals can show this week's deals at your stores next to the
 
 ### Recipe import and search (Claude login)
 
-Finding recipes, and importing one from a page that doesn't describe it in a standard way, use the [Claude Code](https://claude.com/claude-code) CLI. Install it, run `claude` once in a normal PowerShell to log in, and exit. The service's PATH is fixed when it's installed, so a tool installed later may be missing from it. If so, point the service at it in `.env`:
+Finding recipes, and importing one from a page that doesn't describe it in a standard way, use the [Claude Code](https://claude.com/claude-code) CLI. Install it, run `claude` once in a normal PowerShell to log in, and exit. (To use another AI instead, see [ai.md](ai.md).) The service's PATH is fixed when it's installed, so a tool installed later may be missing from it. If so, point the service at it in `.env`:
 
 ```
 CLAUDE_BIN=C:\Users\<you>\.local\bin\claude.exe

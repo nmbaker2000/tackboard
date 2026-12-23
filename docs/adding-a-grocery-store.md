@@ -35,7 +35,7 @@ export type StoreAdapter = {
   - `deps.fetch`: use it for every request, through `fetchJson` / `fetchText`. They send an honest User-Agent, time out after 30 seconds, and turn a 401, 403, 429 or bot-check page into a `blocked` error, after which the store isn't tried again until its next scheduled run. Never call the global `fetch`: tests replace `deps.fetch`.
   - `deps.now()`: the current time. Use it rather than `new Date()`, so tests can set the clock.
   - `deps.previous`: `{ state, lastFullAt }` from the last good run (see "Skipping a fetch when nothing changed" below).
-  - `deps.askJson`: asks Claude a question and checks the answer, for a last-resort fallback, such as reading a deals page that has no JSON. It's missing when the `claude` CLI isn't set up, so always have a path that works without it.
+  - `deps.askJson`: asks the household's AI a question and checks the answer, for a last-resort fallback, such as reading a deals page that has no JSON. That's Claude or [another one](ai.md), or none at all, so always have a path that works without it.
 
 `fetch` returns one of:
 
@@ -59,7 +59,7 @@ Each deal is a `FetchedDeal`:
   imageUrl: 'https://…',             // optional
   validFrom: '2026-10-21T05:00:00.000Z', // ISO instants; a deal shows while validFrom <= now < validTo
   validTo: '2026-10-28T05:00:00.000Z',
-  source: 'api',                     // 'api' (the store's own), 'flipp' (a flyer site) or 'claude'
+  source: 'api',                     // 'api' (the store's own), 'flipp' (a flyer site) or 'claude' (read by the AI, whichever it is)
   raw: row,                          // the source's row, kept for debugging
 }
 ```

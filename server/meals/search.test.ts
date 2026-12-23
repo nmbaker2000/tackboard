@@ -7,7 +7,7 @@ import { CalendarService } from '../calendar/service.ts';
 import { type ChildLike, ClaudeError, createClaude, type SpawnFn } from '../claude/index.ts';
 import { ClaudeQueue } from '../claude/queue.ts';
 import { openDb } from '../db/index.ts';
-import type { AskJson } from './import.ts';
+import { AiError, type AskJson } from '../ai/index.ts';
 import { mealRoutes } from './routes.ts';
 import { createRecipeSearch, searchPrompt, validateSearchOptions, type RecipeSearch, type SearchOptions } from './search.ts';
 import { mealSearchRoutes, searchStatusText } from './searchRoutes.ts';
@@ -163,6 +163,27 @@ describe('recipe search api', () => {
       state: 'failed',
       error: 'Claude isn’t logged in on the server, so recipe search isn’t available.',
     });
+  });
+
+  it('says whether the AI can search, and turns searches down when it cannot', async () => {
+    expect((await send('GET', '/meals/search')).body).toEqual({ available: true });
+
+    const local = { name: 'the AI', canSearch: false, queueSnapshot: () => queue };
+    const routes = mealSearchRoutes(store, search, { ai: local });
+    expect(await (await routes.request('/meals/search')).json()).toEqual({ available: false });
+    const res = await routes.request('/meals/search', { method: 'POST', body: JSON.stringify({ query: 'soup' }) });
+    expect(res.status).toBe(400);
+    expect(search).not.toHaveBeenCalled();
+  });
+
+  it('names another AI in its messages, and says when its key is refused', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    search.mockRejectedValue(new AiError('auth', '401'));
+    const routes = mealSearchRoutes(store, search, { ai: { name: 'the AI', canSearch: true, queueSnapshot: () => ({ running: 'Recipe search #1', queued: [] }) } });
+    const first = await routes.request('/meals/search', { method: 'POST', body: JSON.stringify({ query: 'soup' }) });
+    expect(await first.json()).toMatchObject({ status: 'The AI is searching recipe sites. This can take a minute…' });
+    await settle();
+    expect(await (await routes.request('/meals/search/1')).json()).toMatchObject({ state: 'failed', error: 'The AI refused the server’s key. Check AI_API_KEY.' });
   });
 
   it('rejects an empty request and unknown jobs', async () => {

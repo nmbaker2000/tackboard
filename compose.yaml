@@ -10,6 +10,9 @@ services:
       # Tailscale (`tailscale serve --bg 3000`), never by opening the port to the internet.
       # The port is the same inside and out because Google's sign-in returns to it.
       - "127.0.0.1:${PORT:-3000}:${PORT:-3000}"
+    extra_hosts:
+      # Lets the app reach a local AI model running on this machine (docs/ai.md). Docker Desktop has this name already.
+      - "host.docker.internal:host-gateway"
     volumes:
       - data:/data
     env_file: .env

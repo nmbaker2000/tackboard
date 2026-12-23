@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import type { Recipe } from '../../shared/meals.ts';
+import type { AskJson } from '../ai/index.ts';
 import { ClaudeError, type Validator } from '../claude/index.ts';
-import { createRecipeImporter, ImportError, mergeReimport, type AskJson, type FetchPage, type ImportPhase } from './import.ts';
+import { createRecipeImporter, ImportError, mergeReimport, type FetchPage, type ImportPhase } from './import.ts';
 import { findJsonLdRecipe, isVideoUrl, mapJsonLdRecipe, pageText, servingsFrom, stepsFrom } from './importPage.ts';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -208,6 +209,19 @@ describe('importing a recipe', () => {
     const draft = await createRecipeImporter({ fetchPage: fakeFetch({ [url]: { html: 'Forbidden', status: 403 } }), askJson: claude.ask })(url);
     expect(claude.calls[0].prompt).toContain("couldn't be downloaded");
     expect(draft).toMatchObject({ name: 'Soup', sourceUrl: url, parsedFrom: 'claude' });
+  });
+
+  it('never sends an AI that cannot open links to fetch one', async () => {
+    const url = 'https://blocked.example.com/r';
+    const blocked = fakeClaude();
+    const run = createRecipeImporter({ fetchPage: fakeFetch({ [url]: { html: 'Forbidden', status: 403 } }), askJson: blocked.ask, canOpenPages: false })(url);
+    await expect(run).rejects.toThrow(ImportError);
+    expect(blocked.calls).toHaveLength(0);
+
+    const claude = fakeClaude({ name: 'Soup', ingredients: [], steps: [], tags: [] });
+    await createRecipeImporter({ fetchPage: fakeFetch({ [url]: { html: NO_JSONLD } }), askJson: claude.ask, canOpenPages: false })(url);
+    expect(claude.calls[0].prompt).toContain('Page text:');
+    expect(claude.calls[0].prompt).not.toContain('WebFetch');
   });
 
   it('reports a page with no recipe in words the family can read', async () => {

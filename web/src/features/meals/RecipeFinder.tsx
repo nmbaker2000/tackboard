@@ -6,7 +6,7 @@ import { useRecipeSearch } from './searcher.ts';
 import { openRecipeSheet } from './sheets.tsx';
 import './finder.css';
 
-/** "Find recipes…": Claude searches the web, and Add on an option imports it into the recipe sheet as a draft. */
+/** "Find recipes…": the AI searches the web, and Add on an option imports it into the recipe sheet as a draft. */
 export function RecipeFinder() {
   const shell = useShell();
   const { query, setQuery, status, error, options, search, clear } = useRecipeSearch();
@@ -63,7 +63,7 @@ export function RecipeFinder() {
       )}
       {error && <p className="sheet-error meals-error">{error}</p>}
       {importer.error && <p className="sheet-error meals-error">{importer.error}</p>}
-      {options && options.length === 0 && <p className="quiet center">Claude didn’t find anything for “{query.trim()}”. Try asking another way.</p>}
+      {options && options.length === 0 && <p className="quiet center">Nothing found for “{query.trim()}”. Try asking another way.</p>}
 
       {options && options.length > 0 && (
         <div className="finder-results">
