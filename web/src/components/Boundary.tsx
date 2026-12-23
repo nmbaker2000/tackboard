@@ -16,7 +16,7 @@ export class Boundary extends Component<{ name: string; title?: string; fallback
   }
 
   componentDidCatch(error: unknown) {
-    console.error(`[${this.props.name}] crashed`, error);
+    console.error('[%s] crashed', this.props.name, error);
     clearTimeout(this.timer);
     this.timer = setTimeout(this.retry, RETRY_MS);
   }
