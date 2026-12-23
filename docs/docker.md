@@ -17,8 +17,8 @@ The image is built from the code in the folder, so anything you change in your f
 
 - **Use a 64-bit system**, such as Raspberry Pi OS Lite (64-bit), which needs a Pi 3 or newer. `uname -m` should say `aarch64`. The image doesn't build on 32-bit systems.
 - **Install Docker** with its [instructions for Debian](https://docs.docker.com/engine/install/debian/), which also cover 64-bit Raspberry Pi OS.
-- **A Pi with 1 GB should do.** Tackboard runs in under 300 MB. Building the image needs about 700 MB free, or swap to make up the difference (Raspberry Pi OS sets some up), and takes a while on an older Pi. Later builds reuse most of the first one.
-- **Recipe search and import on 1 GB** are worth trying, but not promised: [Claude Code asks for 4 GB](https://code.claude.com/docs/en/setup#system-requirements). In testing a short search fitted in 300 MB, though on a faster computer. Everything else works without it.
+- **A Pi with 1 GB is enough.** Tackboard has run on a Pi 3 Model B with 1 GB: the first build took under ten minutes, the app is quick to use, and more than half the memory was still available. Building needs about 700 MB free, or swap to make up the difference (Raspberry Pi OS sets some up).
+- **Recipe search works on 1 GB too,** even though [Claude Code asks for 4 GB](https://code.claude.com/docs/en/setup#system-requirements). If a search fails there, close other things running on the Pi and try again.
 - **SD cards wear out.** Copy your [backups](#data-and-backups) to another machine now and then, or run the Pi from a USB SSD.
 
 ## Settings
@@ -59,7 +59,7 @@ If that machine has no screen, borrow its port from another computer over SSH, a
 ssh -L 3000:127.0.0.1:3000 you@your-server
 ```
 
-Then open <http://127.0.0.1:3000/#/settings> on the computer you're sitting at. If you changed `PORT`, use it in place of every 3000. You only do this when connecting: the connection is kept with the rest of your data.
+Port 3000 has to be free on the computer you're sitting at, so stop a Tackboard running there first. Then open <http://127.0.0.1:3000/#/settings> on it. If you changed `PORT`, use it in place of every 3000. You only do this when connecting: the connection is kept with the rest of your data.
 
 ## Signing in to Claude
 
@@ -120,9 +120,7 @@ docker compose up -d --build
 
 The database updates itself when the new version starts.
 
-## What doesn't work in the container
-
-The version shown in Settings is `unknown`, because the image has no git history.
+To have the version show in Settings, build with it: `APP_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build`. Without it, Settings says `unknown`, because the image has no git history.
 
 ## If something goes wrong
 

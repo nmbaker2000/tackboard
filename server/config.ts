@@ -47,8 +47,9 @@ export const config = {
     googleId && googleSecret
       ? { clientId: googleId, clientSecret: googleSecret, redirectUri: `http://127.0.0.1:${port}/api/google/callback` }
       : null,
+  /** From git, or from the build argument APP_COMMIT in a Docker image, which has no git. */
   version: {
-    commit: git('rev-parse', '--short', 'HEAD') ?? 'unknown',
-    describe: git('describe', '--tags', '--always', '--dirty') ?? 'unknown',
+    commit: git('rev-parse', '--short', 'HEAD') ?? (process.env.APP_COMMIT || 'unknown'),
+    describe: git('describe', '--tags', '--always', '--dirty') ?? (process.env.APP_COMMIT || 'unknown'),
   },
 };
