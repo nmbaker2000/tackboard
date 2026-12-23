@@ -90,7 +90,7 @@ Tackboard works without any of these. Each one needs a little setup of your own.
 | **Google Calendar** | Your own Google Cloud OAuth client (free, about 25 minutes), because the app talks to Google as you. [docs/google-calendar.md](docs/google-calendar.md) has the steps. Until then the calendar shows sample events |
 | **Weather** | Nothing but your town, in Settings → Weather. Forecasts come from [Open-Meteo](https://open-meteo.com) |
 | **Grocery deals** | A small adapter you write for your own store, because no stores are included. [docs/adding-a-grocery-store.md](docs/adding-a-grocery-store.md) walks through one |
-| **An AI**, to find recipes online, import them from videos and match grocery deals | Claude, OpenAI, OpenRouter, or a model running on your own computer. [docs/ai.md](docs/ai.md) |
+| **An AI**, to find recipes online, import them from videos and match grocery deals | Claude, a model running on your own computer, or OpenAI or OpenRouter (neither tried with a real account yet). [docs/ai.md](docs/ai.md) |
 | **Shopping list to Apple Notes** | An Apple Shortcut on each iPhone: [docs/shortcut.md](docs/shortcut.md) |
 
 ## Keeping it private
