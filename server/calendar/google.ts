@@ -63,7 +63,7 @@ export class GoogleAuth {
     const body = await this.tokenRequest({ grant_type: 'authorization_code', code, redirect_uri: this.config.redirectUri });
     if (!body.refresh_token) throw new GoogleAuthError('Google did not return a refresh token.');
     // Google's consent screen lets people untick individual permissions; without this one every sync fails.
-    if (body.scope !== undefined && !body.scope.split(' ').includes(CALENDAR_SCOPE)) {
+    if (body.scope !== undefined && !new Set(body.scope.split(' ')).has(CALENDAR_SCOPE)) {
       throw new GoogleAuthError('Calendar access wasn’t granted. Connect again and tick the box to see and edit your calendars.');
     }
     this.access = { token: body.access_token, expires: Date.now() + (body.expires_in - 60) * 1000 };
