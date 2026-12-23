@@ -49,7 +49,7 @@ cp .env.example .env             # then set TZ in it to your time zone
 docker compose up -d --build     # then open http://127.0.0.1:3000
 ```
 
-[docs/docker.md](docs/docker.md) covers settings, backups, updating and what the container leaves out.
+[docs/docker.md](docs/docker.md) covers settings, backups, updating and running on a Raspberry Pi.
 
 ### Settings you can pass
 
