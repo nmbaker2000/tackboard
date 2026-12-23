@@ -25,6 +25,8 @@ Anything with an OpenAI-style API works, which covers most services and local mo
 
 At startup the log says which AI is in use, for example `[ai] recipes and deals ask: qwen3 at localhost:11434, without web search`. Once any of these is set, Tackboard never falls back to Claude: if something's missing or wrong, the recipe screens say so and the log has the details.
 
+> **OpenAI and OpenRouter haven't been tried with a real account yet**, including their web search. The code follows their documentation and is tested against a stand-in. If you use one, please [open an issue](https://github.com/nmbaker2000/tackboard/issues) to say how it went. A small local model has been tried and works, with the [limits below](#a-local-model).
+
 ### OpenAI
 
 ```
