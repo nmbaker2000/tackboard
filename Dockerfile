@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Build the web app (needs the dev dependencies).
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 # --ignore-scripts: better-sqlite3 ships its compiled library, but npm would still try to compile it, and this image has no compiler.
@@ -13,7 +13,7 @@ COPY web ./web
 RUN npx vite build
 
 # The server: runtime dependencies, the TypeScript sources (run with tsx) and the built web app.
-FROM node:24-bookworm-slim
+FROM node:26-bookworm-slim
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000 \
