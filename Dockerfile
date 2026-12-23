@@ -30,6 +30,10 @@ COPY custom ./custom
 COPY server ./server
 COPY --from=build /app/dist/web ./dist/web
 
+# Which version this is, for /api/health: docker compose passes it on from the environment.
+ARG APP_COMMIT=
+ENV APP_COMMIT=$APP_COMMIT
+
 # The database, its backups and an optional .env live here. Mount a volume on it.
 RUN mkdir /data && chown node:node /data
 VOLUME /data

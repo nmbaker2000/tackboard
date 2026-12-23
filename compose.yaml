@@ -2,7 +2,10 @@
 # Your own settings go in .env, so this file stays the same when you update.
 services:
   app:
-    build: .
+    build:
+      context: .
+      args:
+        APP_COMMIT: ${APP_COMMIT:-}
     restart: unless-stopped
     init: true
     ports:
