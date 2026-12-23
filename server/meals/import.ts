@@ -1,16 +1,16 @@
 // Recipe import: fetch the page, map its JSON-LD Recipe if it has one, otherwise (and always for
-// TikTok, Instagram and YouTube) ask Claude. The fetch and Claude are passed in, so tests use fakes.
+// TikTok, Instagram and YouTube) ask the AI (Claude, unless another is set up). The fetch and the AI are passed in, so tests use fakes.
 import { INGREDIENT_CATEGORIES, type Ingredient, type IngredientCategory, type Recipe } from '../../shared/meals.ts';
 import type { ImportedRecipe } from '../../shared/mealImport.ts';
-import { askClaudeJson, type AskOptions, type Validator } from '../claude/index.ts';
+import { ai, type AskJson } from '../ai/index.ts';
+import type { Validator } from '../claude/index.ts';
 import { guessCategory, normaliseAmount, parseIngredientLine, singularize } from './ingredients.ts';
 import { findJsonLdRecipe, isVideoUrl, mapJsonLdRecipe, pageText, type PageRecipe, type PageText } from './importPage.ts';
 
 export type FetchedPage = { url: string; status: number; html: string };
 export type FetchPage = (url: string) => Promise<FetchedPage>;
-export type AskJson = <T>(prompt: string, validate: Validator<T>, options?: AskOptions) => Promise<T>;
 
-/** Shown in the waiting state: `claude` means it's in (or waiting for) Claude's queue. */
+/** Shown in the waiting state: `claude` means it's in (or waiting for) the AI's queue. */
 export type ImportPhase = 'fetching' | 'reading' | 'claude';
 
 export type ImportOptions = {
@@ -128,7 +128,7 @@ const asWritten = (raw: string): Ingredient => {
   return { raw: clip(raw, 300), item, category: guessCategory(item) };
 };
 
-function pagePrompt(url: string, video: boolean, text: PageText | null) {
+function pagePrompt(url: string, video: boolean, text: PageText | null, canOpenPages: boolean) {
   const parts = [
     `Turn this ${video ? 'video post' : 'web page'} into a dinner recipe for a family's recipe catalogue.`,
     `Link: ${url}`,
@@ -139,7 +139,7 @@ function pagePrompt(url: string, video: boolean, text: PageText | null) {
     if (text.description) parts.push(`Description: ${text.description}`);
     if (text.caption) parts.push(`${video ? 'Caption / video description' : 'Caption'}:\n${text.caption}`);
     if (text.body) parts.push(`Page text:\n${text.body.slice(0, video ? 4000 : 15_000)}`);
-    parts.push('If that text is cut short and the recipe must be on the page, you may use WebFetch on the link (and only that link).');
+    if (canOpenPages) parts.push('If that text is cut short and the recipe must be on the page, you may use WebFetch on the link (and only that link).');
   }
   parts.push(
     `Reply with a JSON object: {"name": string, "servings": number or null, "ingredients": [{"raw": the line as written, "quantity": number or null, "unit": string or null, "item": string, "category": string}], "steps": [string], "tags": [string], "notes": string or null, "sourceUrl": string or null}.`,
@@ -202,7 +202,7 @@ export function mergeReimport(saved: Recipe, imported: ImportedRecipe): Imported
 
 export type RecipeImporter = (url: string, options?: ImportOptions) => Promise<ImportedRecipe>;
 
-export function createRecipeImporter({ fetchPage = fetchPageWithNode, askJson = askClaudeJson as AskJson }: { fetchPage?: FetchPage; askJson?: AskJson } = {}): RecipeImporter {
+export function createRecipeImporter({ fetchPage = fetchPageWithNode, askJson = ai.askJson, canOpenPages = ai.canOpenPages }: { fetchPage?: FetchPage; askJson?: AskJson; canOpenPages?: boolean } = {}): RecipeImporter {
   /** Parser first; the lines it can't read go to Claude in one call, and stay as written if that fails. */
   async function parseLines(lines: string[], options: ImportOptions): Promise<Ingredient[]> {
     const parsed = lines.map((l) => parseIngredientLine(l));
@@ -214,7 +214,7 @@ export function createRecipeImporter({ fetchPage = fetchPageWithNode, askJson = 
       const answer = await askJson(linesPrompt(missing), validateClaudeLines(missing), { label: options.label, timeoutMs: 90_000, maxTurns: 2 });
       fromLines = answer.map(fromClaude);
     } catch (error) {
-      console.warn('[meals] Claude could not parse ingredient lines:', (error as Error).message);
+      console.warn('[meals] the AI could not parse ingredient lines:', (error as Error).message);
     }
     let next = 0;
     return parsed.map((p, n) => {
@@ -250,7 +250,7 @@ export function createRecipeImporter({ fetchPage = fetchPageWithNode, askJson = 
       }
     }
 
-    if (!page && !video) {
+    if (!page && !video && canOpenPages) {
       // Keep going: Claude can try the link itself, but a page that won't load usually means a typo.
       console.warn(`[meals] couldn't fetch ${url}; asking Claude to try`);
     }
@@ -266,8 +266,11 @@ export function createRecipeImporter({ fetchPage = fetchPageWithNode, askJson = 
       }
     }
 
+    // Nothing to read, and an AI that can't open the link would only make a recipe up.
+    if (!text && !canOpenPages) throw new ImportError('That page couldn’t be loaded. Check the link, or add the recipe by hand.');
+
     options.onPhase?.('claude');
-    const answer = await askJson(pagePrompt(finalUrl, video, text), validateClaudeRecipe, {
+    const answer = await askJson(pagePrompt(finalUrl, video, text, canOpenPages), validateClaudeRecipe, {
       label: options.label,
       allowedTools: ['WebFetch'],
       maxTurns: 6,

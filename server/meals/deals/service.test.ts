@@ -201,7 +201,7 @@ describe('deal service', () => {
     service.setEnabled(true);
     await service.run('xstore');
     expect(service.store.all('xstore')).toHaveLength(1);
-    expect(service.status().stores[0]).toMatchObject({ outcome: 'ok', error: 'Matching with Claude failed: Claude timed out after 180s' });
+    expect(service.status().stores[0]).toMatchObject({ outcome: 'ok', error: 'Matching with AI failed: Claude timed out after 180s' });
   });
 
   it('only shows deals on sale now', async () => {

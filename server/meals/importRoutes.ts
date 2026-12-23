@@ -1,9 +1,9 @@
 // POST /meals/import and /meals/recipes/:id/reimport start an import and return its job. A JSON-LD
-// page usually finishes within the first wait, so the job comes back done; a Claude import comes
-// back `working`, and the sheet polls GET /meals/import/:id for its place in Claude's queue.
+// page usually finishes within the first wait, so the job comes back done; an AI import comes
+// back `working`, and the sheet polls GET /meals/import/:id for its place in the AI's queue.
 import { Hono } from 'hono';
 import type { ImportedRecipe, ImportJob } from '../../shared/mealImport.ts';
-import { claudeQueue, ClaudeError } from '../claude/index.ts';
+import { ai as defaultAi, AiError, capitalised, unavailableText, type Ai } from '../ai/index.ts';
 import { errorHandler, idParam } from '../http.ts';
 import { queuedText } from '../claude/queue.ts';
 import { ImportError, mergeReimport, type ImportPhase, type RecipeImporter } from './import.ts';
@@ -16,39 +16,41 @@ type Entry = { job: ImportJob; phase: ImportPhase; label: string; done: Promise<
 export type ImportJobOptions = {
   /** How long a POST waits for the import before answering `working`. */
   waitMs?: number;
-  /** Claude's queue, to say where an import is waiting. */
+  ai?: Pick<Ai, 'name' | 'canSearch' | 'queueSnapshot'>;
+  /** The AI's queue, to say where an import is waiting. */
   queueSnapshot?: () => { running: string | null; queued: string[] };
 };
 
 /** The waiting state's words for where an import is. */
-export function statusText(phase: ImportPhase, label: string, queue: { running: string | null; queued: string[] }) {
+export function statusText(phase: ImportPhase, label: string, queue: { running: string | null; queued: string[] }, name = 'Claude') {
   if (phase === 'fetching') return 'Loading the page…';
   if (phase === 'reading') return 'Reading the recipe…';
-  if (queue.running === label) return 'Claude is reading the recipe. This can take a minute…';
+  if (queue.running === label) return `${capitalised(name)} is reading the recipe. This can take a minute…`;
   const index = queue.queued.indexOf(label);
   const ahead = index + (queue.running ? 1 : 0);
-  if (index < 0 || ahead === 0) return 'Starting Claude…';
-  return `Waiting for Claude: ${queuedText(ahead).toLowerCase()}`;
+  if (index < 0 || ahead === 0) return `Starting ${name}…`;
+  return `Waiting for ${name}: ${queuedText(ahead).toLowerCase()}`;
 }
 
-function failureText(error: unknown) {
+function failureText(error: unknown, ai: Pick<Ai, 'name'>) {
   if (error instanceof ImportError || error instanceof MealError) return error.message;
-  if (error instanceof ClaudeError) {
-    if (error.kind === 'timeout') return 'Claude took too long reading that page. Try again, or add it by hand.';
-    if (error.kind === 'spawn') return 'Claude isn’t available on the server right now.';
+  if (error instanceof AiError) {
+    if (error.kind === 'timeout') return `${capitalised(ai.name)} took too long reading that page. Try again, or add it by hand.`;
+    const unavailable = unavailableText(error, ai);
+    if (unavailable) return unavailable;
     if (/not logged in|\/login/i.test(error.message)) return 'Claude isn’t logged in on the server, so only recipe pages with built-in recipe data can be imported.';
-    return 'Claude couldn’t make a recipe from that page. Try again, or add it by hand.';
+    return `${capitalised(ai.name)} couldn’t make a recipe from that page. Try again, or add it by hand.`;
   }
   return 'Something went wrong importing that link.';
 }
 
-export function mealImportRoutes(store: MealStore, importRecipe: RecipeImporter, { waitMs = 4000, queueSnapshot = () => claudeQueue.snapshot() }: ImportJobOptions = {}) {
+export function mealImportRoutes(store: MealStore, importRecipe: RecipeImporter, { waitMs = 4000, ai = defaultAi, queueSnapshot = ai.queueSnapshot }: ImportJobOptions = {}) {
   const app = new Hono();
   const jobs = new Map<string, Entry>();
   let nextId = 1;
 
   const view = (entry: Entry): ImportJob =>
-    entry.job.state === 'working' ? { ...entry.job, status: statusText(entry.phase, entry.label, queueSnapshot()) } : entry.job;
+    entry.job.state === 'working' ? { ...entry.job, status: statusText(entry.phase, entry.label, queueSnapshot(), ai.name) } : entry.job;
 
   function start(url: string, run: (label: string, onPhase: (p: ImportPhase) => void) => Promise<ImportedRecipe>): Entry {
     const now = Date.now();
@@ -68,7 +70,7 @@ export function mealImportRoutes(store: MealStore, importRecipe: RecipeImporter,
       },
       (error) => {
         if (!(error instanceof ImportError)) console.error('[meals] import failed:', error);
-        entry.job = { id, state: 'failed', error: failureText(error) };
+        entry.job = { id, state: 'failed', error: failureText(error, ai) };
       },
     ).finally(() => (entry.finishedAt = Date.now()));
     jobs.set(id, entry);

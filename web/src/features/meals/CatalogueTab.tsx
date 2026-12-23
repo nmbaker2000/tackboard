@@ -4,6 +4,7 @@ import { PlusIcon } from '../../components/icons.tsx';
 import { badgeText, sortRecipes, useDeals, type RecipeSort } from './deals.ts';
 import { RecipeFinder } from './RecipeFinder.tsx';
 import { describeRecipe, filterRecipes, useRecipes } from './recipes.ts';
+import { useCanSearch } from './searcher.ts';
 import { useRecipeActions } from './sheets.tsx';
 
 /** A searchable grid of recipe cards. Tap one to edit it. */
@@ -11,6 +12,7 @@ export function CatalogueTab() {
   const { recipes, loading, error } = useRecipes();
   const { edit, add, importUrl } = useRecipeActions();
   const [query, setQuery] = useState('');
+  const canSearch = useCanSearch();
   const { deals, names } = useDeals();
   const [sort, setSort] = useState<RecipeSort>('name');
   const shown = sortRecipes(filterRecipes(recipes, query), sort, deals);
@@ -37,7 +39,7 @@ export function CatalogueTab() {
         </button>
       </div>
 
-      <RecipeFinder />
+      {canSearch && <RecipeFinder />}
 
       {deals && recipes.length > 1 && (
         <div className="catalogue-sort">

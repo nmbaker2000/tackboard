@@ -38,5 +38,7 @@ export default defineConfig({
     // The cache doesn't notice a new features/<id>/ or custom/<id>/ folder, so the registry's tests would miss it.
     fsModuleCache: false,
     include: ['server/**/*.test.ts', 'shared/**/*.test.ts', 'web/src/**/*.test.ts', 'custom/**/*.test.ts', 'scripts/**/*.test.ts'],
+    // No AI but Claude; a real data\.env doesn't override these.
+    env: { AI_BASE_URL: '', AI_MODEL: '', AI_API_KEY: '', AI_WEB_SEARCH: '' },
   },
 });

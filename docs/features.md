@@ -128,6 +128,8 @@ Routes are mounted under `/api`. Start every path with the feature id (`server/f
 
 **Storage:** for a handful of values, use `getSetting`/`setSetting` from `server/settings.ts` with a key like `countdowns.list`. For real records, add tables to `server/db/schema.ts`, run `npx drizzle-kit generate`, and commit the new migration in `server/db/migrations/` (`server/db/migrations.test.ts` fails if you forget, or if two branches made the same migration number). Look at `server/chores/` for a store, routes and tests.
 
+**Asking an AI:** `ai.askJson(prompt, validate)` from `server/ai/index.ts` asks whichever AI the household set up and gives back checked JSON. Don't call `server/claude/` directly, and make the feature useful without an AI. See [ai.md](ai.md).
+
 **Background work:** give the feature's line a `start`. It runs once when the server starts and can return a function that stops it. Check `config.preview` first.
 
 **Notifications:** to send a push to someone's phone, take `push` from the feature context and call `push.notify([chore.personId], { title, body, url: '/#/countdowns' })` (`null` instead of the list for everyone). It sends nothing in a preview or in tests; see `server/notifications/push.ts`. Anything that runs on a timer must take `{ preview }` and not start in one, like `startChoreReminders`.

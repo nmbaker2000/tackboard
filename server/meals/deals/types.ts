@@ -26,7 +26,7 @@ export type FetchResult =
   | { outcome: 'unchanged'; state?: Record<string, unknown> }
   | { outcome: 'stale'; message: string };
 
-/** The asker from server/claude (`askClaudeJson`), injected so tests never launch Claude. */
+/** The asker from server/ai (`ai.askJson`), injected so tests never call a real AI. */
 export type AskJson = <T>(prompt: string, validate: (value: unknown) => T, options?: { label?: string; timeoutMs?: number }) => Promise<T>;
 
 export type FetcherDeps = {

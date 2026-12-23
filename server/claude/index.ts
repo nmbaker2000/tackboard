@@ -3,6 +3,7 @@
 // `--max-turns` works but isn't listed there.
 import { spawn as nodeSpawn } from 'node:child_process';
 import type { Readable, Writable } from 'node:stream';
+import { AiError, type AiErrorKind } from '../ai/error.ts';
 import { rootDir } from '../config.ts';
 import { ClaudeQueue } from './queue.ts';
 
@@ -42,15 +43,13 @@ export interface ChildLike {
 
 export type SpawnFn = (command: string, args: string[], options: { cwd: string }) => ChildLike;
 
-export type ClaudeErrorKind = 'timeout' | 'spawn' | 'output' | 'claude' | 'invalid';
-
-export class ClaudeError extends Error {
+export class ClaudeError extends AiError {
   constructor(
-    readonly kind: ClaudeErrorKind,
+    kind: AiErrorKind,
     message: string,
     readonly stderr = '',
   ) {
-    super(message);
+    super(kind, message);
     this.name = 'ClaudeError';
   }
 }

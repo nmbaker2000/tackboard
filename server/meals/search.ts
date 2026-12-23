@@ -1,8 +1,8 @@
-// Recipe search: Claude searches the web for "quick chicken dinner, no mushrooms" and returns a few
-// recipe links. Claude is passed in, so tests use a fake.
+// Recipe search: the AI (Claude, unless another is set up) searches the web for "quick chicken dinner, no mushrooms" and returns a few
+// recipe links. It's passed in, so tests use a fake.
 import type { RecipeOption } from '../../shared/mealSearch.ts';
-import { askClaudeJson, type Validator } from '../claude/index.ts';
-import type { AskJson } from './import.ts';
+import { ai, type AskJson } from '../ai/index.ts';
+import type { Validator } from '../claude/index.ts';
 
 export const MAX_OPTIONS = 5;
 
@@ -58,7 +58,7 @@ export type RecipeSearch = (query: string, options?: SearchOptions) => Promise<R
 
 const comparable = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-export function createRecipeSearch({ askJson = askClaudeJson as AskJson }: { askJson?: AskJson } = {}): RecipeSearch {
+export function createRecipeSearch({ askJson = ai.askJson }: { askJson?: AskJson } = {}): RecipeSearch {
   return async (query, { label, existing = [] } = {}) => {
     const options = await askJson(searchPrompt(query, existing), validateSearchOptions, {
       label,

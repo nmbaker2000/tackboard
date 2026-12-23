@@ -31,6 +31,7 @@ They go in `.env`, next to `compose.yaml`. Git ignores that file, so your secret
 | `PORT` | The port on this machine (3000 if unset) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Calendar ([google-calendar.md](google-calendar.md)). Without them the calendar shows sample events |
 | `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` | Recipe search and import ([below](#signing-in-to-claude)) |
+| `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY` | Another AI instead of Claude: OpenAI, OpenRouter or a local model ([ai.md](ai.md)) |
 | The variables your own grocery store's adapter reads | Grocery deals ([adding-a-grocery-store.md](adding-a-grocery-store.md)) |
 | `VAPID_SUBJECT` | Contact given to the push services, `mailto:you@example.com` |
 
@@ -62,7 +63,7 @@ Then open <http://127.0.0.1:3000/#/settings> on the computer you're sitting at. 
 
 ## Signing in to Claude
 
-Optional. Recipe search, importing a recipe from a video link or an unusual page, and the last-resort way of reading grocery deals ask [Claude Code](https://claude.com/claude-code), which is in the image. It needs your own Claude account.
+Optional, and not needed if you use [another AI](ai.md). Recipe search, importing a recipe from a video link or an unusual page, and the last-resort way of reading grocery deals ask [Claude Code](https://claude.com/claude-code), which is in the image. It needs your own Claude account.
 
 With a paid Claude plan, make a token, which lasts a year:
 
